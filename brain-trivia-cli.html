@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brain Trivia</title>
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--ink:#e6edf3;--mute:#8b949e;--line:#30363d;--pink:#ff7eb6;--lav:#b794f6;--mint:#7ee8c7;--peach:#ffb86b;--sky:#79c0ff}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:32px 16px 60px}
+h1{margin:0 0 6px;font-size:clamp(1.8rem,5vw,2.6rem);letter-spacing:-.02em;color:var(--pink)}
+h2{font-size:1.1rem;margin:30px 0 8px}
+.lead{color:var(--mute);max-width:64ch;margin:0 0 22px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.card h3{margin:0;font-size:1rem}
+.card .tag{color:var(--mute);font-size:.85rem;font-style:italic;margin:2px 0 8px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.grid3{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.v1grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.bank{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.bank div{font-size:.72rem;color:var(--mute);text-align:center}
+.bank canvas{image-rendering:pixelated}
+.legend-labels{display:flex;justify-content:space-between;color:var(--mute);font-size:.78rem}
+canvas{width:100%;height:auto;display:block;border-radius:6px}
+.controls{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin:16px 0}
+button{font:inherit;font-weight:600;cursor:pointer;border-radius:8px;padding:9px 16px;border:1px solid var(--line);background:transparent;color:var(--ink)}
+button:hover{border-color:var(--pink)}
+button.primary{background:var(--pink);border-color:var(--pink);color:#1a0b13}
+button:disabled{opacity:.6;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+label{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:.92rem}
+label output{color:var(--ink);min-width:3.4em;font-variant-numeric:tabular-nums}
+input[type=range]{accent-color:var(--pink);width:150px}
+select{font:inherit;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+ul{color:var(--mute);padding-left:1.2em}
+li{margin:4px 0}
+.note{color:var(--mute);max-width:68ch}
+.mono,code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.eq{color:var(--lav);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;font-size:.92rem;margin:8px 0 0}
+table{border-collapse:collapse;width:100%;max-width:560px}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);color:var(--mute)}
+th{color:var(--ink)}
+</style>
+</head>
+<body>
+<main>
+<style>
+  .opts { display: grid; gap: 10px; margin: 16px 0; }
+  .opt { display: flex; align-items: center; gap: 12px; text-align: left; width: 100%; font-weight: 500; padding: 12px 14px; }
+  .opt .k { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; background: var(--bg); color: var(--peach); font-weight: 700; flex: none; }
+  .opt.right { border-color: var(--mint); background: rgba(126,232,199,.12); }
+  .opt.wrong { border-color: var(--pink); background: rgba(255,126,182,.12); }
+  .opt:disabled { cursor: default; opacity: 1; color: var(--ink); }
+  .opt:disabled:not(.right):not(.wrong) { opacity: .55; }
+  .fb { min-height: 3em; color: var(--mute); }
+  .fb b.ok { color: var(--mint); } .fb b.no { color: var(--pink); }
+  .progress { color: var(--lav); font-weight: 700; }
+  .q { font-size: 1.15rem; margin: 6px 0 0; }
+  .big { font-size: 1.6rem; font-weight: 700; color: var(--mint); margin: 6px 0; }
+</style>
+<h1>Brain Trivia</h1>
+<p class="lead">A colourful neuroscience quiz. Sixteen questions on neurons, brain regions, neurotransmitters and famous discoveries, with a fun fact after every answer.</p>
+
+<div class="card" id="setup">
+  <div class="controls" style="margin:0">
+    <label for="count">Questions
+      <select id="count"><option>5</option><option selected>10</option><option>15</option><option>16</option></select>
+    </label>
+    <button class="primary" id="start">Start quiz</button>
+  </div>
+  <p class="note" style="margin-bottom:0">Tip: you can answer with the A, B, C and D keys, and press Enter for the next question.</p>
+</div>
+
+<div class="card" id="quiz" hidden>
+  <div class="progress" id="progress"></div>
+  <p class="q" id="q"></p>
+  <div class="opts" id="opts"></div>
+  <div class="fb" id="fb"></div>
+  <button class="primary" id="next" hidden>Next</button>
+</div>
+
+<div class="card" id="done" hidden>
+  <div class="big" id="score"></div>
+  <p class="note" id="msg"></p>
+  <button class="primary" id="again">Play again</button>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const Q = [
+  ["Roughly how many neurons are in the human brain?", ["86 million", "86 billion", "86 trillion", "860 billion"], 1, "About 86 billion, plus a similar number of non-neuronal cells."],
+  ["Which neurotransmitter is most associated with reward prediction and motivation?", ["Dopamine", "GABA", "Acetylcholine", "Glycine"], 0, "Dopamine neurons signal reward prediction errors."],
+  ["Which brain structure was famously damaged in patient H.M., leaving him unable to form new memories?", ["Cerebellum", "Hippocampus", "Amygdala", "Thalamus"], 1, "H.M. had both medial temporal lobes, including the hippocampus, removed in 1953."],
+  ["Which cells wrap axons in myelin in the central nervous system?", ["Astrocytes", "Microglia", "Oligodendrocytes", "Schwann cells"], 2, "Schwann cells do the job in the peripheral nervous system."],
+  ["Which brain wave band is classically linked to relaxed wakefulness with eyes closed?", ["Delta", "Alpha", "Beta", "Gamma"], 1, "Alpha is roughly 8-12 Hz."],
+  ["Which brain region contains the majority of the brain's neurons?", ["Cerebral cortex", "Cerebellum", "Brainstem", "Hippocampus"], 1, "The tiny cerebellum packs in most of the neurons."],
+  ["What is the main inhibitory neurotransmitter in the adult brain?", ["Glutamate", "Serotonin", "GABA", "Dopamine"], 2, "GABA calms down neural activity."],
+  ["Which region is crucial for processing fear and emotional salience?", ["Amygdala", "Pons", "Occipital lobe", "Olfactory bulb"], 0, "The amygdala is a key node in fear conditioning."],
+  ["Hubel and Wiesel won a Nobel Prize for discovering what in visual cortex?", ["Face cells", "Orientation-selective neurons", "Grid cells", "Mirror neurons"], 1, "They found cells that respond to edges at particular angles."],
+  ["Grid cells, which help build a map of space, were discovered in which area?", ["Entorhinal cortex", "Motor cortex", "Cerebellum", "Hypothalamus"], 0, "The Mosers and colleagues found them in entorhinal cortex."],
+  ["Which structure is the brain's master circadian clock?", ["Pineal gland", "Suprachiasmatic nucleus", "Pituitary", "Habenula"], 1, "The SCN sits just above the optic chiasm."],
+  ["Roughly what fraction of the body's energy does the brain use?", ["About 2%", "About 5%", "About 20%", "About 50%"], 2, "Around 20%, from an organ that is ~2% of body weight."],
+  ["'Neurons that fire together wire together' summarises whose idea?", ["Hebb", "Pavlov", "Broca", "Golgi"], 0, "Donald Hebb proposed the principle in 1949."],
+  ["Who drew beautiful early diagrams of neurons and championed the neuron doctrine?", ["Camillo Golgi", "Santiago Ramon y Cajal", "Paul Broca", "Wilder Penfield"], 1, "Cajal's drawings are still admired today."],
+  ["Damage to Broca's area typically disrupts what?", ["Vision", "Speech production", "Balance", "Smell"], 1, "Patients understand language but struggle to speak fluently."],
+  ["What typically happens to a neuron's membrane potential at the peak of an action potential?", ["It becomes strongly negative", "It briefly becomes positive", "It stays at rest", "It drops to zero permanently"], 1, "Sodium influx pushes the inside of the cell briefly positive."]
+];
+
+let picks = [], idx = 0, score = 0, locked = false;
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function start() {
+  const n = Math.min(+$("count").value, Q.length);
+  picks = shuffle(Q.slice()).slice(0, n); idx = 0; score = 0;
+  $("setup").hidden = true; $("done").hidden = true; $("quiz").hidden = false;
+  show();
+}
+function show() {
+  locked = false;
+  const [q, opts] = picks[idx];
+  $("progress").textContent = `Q${idx + 1}/${picks.length}`;
+  $("q").textContent = q;
+  $("fb").textContent = ""; $("next").hidden = true;
+  const box = $("opts"); box.textContent = "";
+  opts.forEach((o, j) => {
+    const b = document.createElement("button"); b.className = "opt";
+    const k = document.createElement("span"); k.className = "k"; k.textContent = "ABCD"[j];
+    b.append(k, document.createTextNode(o));
+    b.onclick = () => pick(j);
+    box.append(b);
+  });
+}
+function pick(j) {
+  if (locked) return;
+  locked = true;
+  const [, opts, ans, fact] = picks[idx];
+  const btns = $("opts").children;
+  for (let i = 0; i < btns.length; i++) { btns[i].disabled = true; if (i === ans) btns[i].classList.add("right"); else if (i === j) btns[i].classList.add("wrong"); }
+  const fb = $("fb"); fb.textContent = "";
+  const b = document.createElement("b");
+  if (j === ans) { score++; b.className = "ok"; b.textContent = "correct! "; fb.append(b, fact); }
+  else { b.className = "no"; b.textContent = "nope "; fb.append(b, `- it was ${opts[ans]}. ${fact}`); }
+  $("next").textContent = idx === picks.length - 1 ? "See score" : "Next";
+  $("next").hidden = false; $("next").focus();
+}
+function next() {
+  if (idx < picks.length - 1) { idx++; show(); return; }
+  $("quiz").hidden = true; $("done").hidden = false;
+  $("score").textContent = `Final score: ${score}/${picks.length}`;
+  $("msg").textContent = score === picks.length ? "Galaxy brain!" : "Keep firing, keep wiring.";
+}
+$("start").onclick = start;
+$("next").onclick = next;
+$("again").onclick = () => { $("done").hidden = true; $("setup").hidden = false; };
+document.addEventListener("keydown", e => {
+  if ($("quiz").hidden) return;
+  const k = e.key.toLowerCase();
+  if (!locked && "abcd".includes(k) && k.length === 1) { const j = "abcd".indexOf(k); if (j < picks[idx][1].length) pick(j); }
+  else if (locked && e.key === "Enter" && document.activeElement !== $("next")) next();
+});
+</script>
+
+</main>
+</body>
+</html>
