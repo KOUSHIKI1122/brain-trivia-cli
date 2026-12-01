@@ -4,9 +4,8 @@
 A colourful neuroscience quiz you can play in your terminal. Sixteen questions on neurons, brain regions, neurotransmitters and famous discoveries, with a fun fact after every answer.
 
 ## Run it
-[**Try it live →**](https://koushiki1122.github.io/brain-trivia=cli/)
+[**Try it live →**](https://koushiki1122.github.io/brain-trivia-cli/)
 
-No dependencies, just Python 3.
 
 ## Add your own
 
